@@ -1,0 +1,162 @@
+import { useState } from "react"; import { Card, CardContent } from "@/components/ui/card"; import { Button } from "@/components/ui/button"; import { Input } from "@/components/ui/input";
+
+export default function TikTokCoinsDemo() { const [balance, setBalance] = useState(16500); const [usdBalance, setUsdBalance] = useState(3.51); const [diamonds] = useState(1019);
+
+const [amount, setAmount] = useState(0); const [user, setUser] = useState("");
+
+const [showSendPopup, setShowSendPopup] = useState(false); const [showWithdrawPopup, setShowWithdrawPopup] = useState(false); const [popupMessage, setPopupMessage] = useState(""); const [isLoading, setIsLoading] = useState(false);
+
+const [transactions, setTransactions] = useState([ { text: "LIVE rewards", amount: "+$2.00" }, { text: "Coins exchanged", amount: "-$0.51" }, ]);
+
+// SEND COINS const sendCoins = () => { setIsLoading(true); setShowSendPopup(true);
+
+setTimeout(() => {
+  if (amount > 0 && amount <= balance && user !== "") {
+    setBalance(balance - amount);
+    setPopupMessage(`✅ Verified\nCoins sent successfully!\n${amount} coins sent to ${user}`);
+
+    setTransactions([
+      { text: `Sent to ${user}`, amount: `-${amount} coins` },
+      ...transactions,
+    ]);
+  } else {
+    setPopupMessage("❌ Failed! Check input or balance");
+  }
+  setIsLoading(false);
+}, 2000); // fake loading delay
+
+};
+
+// WITHDRAW const withdrawToUser = () => { setShowWithdrawPopup(false); setIsLoading(true); setShowSendPopup(true);
+
+setTimeout(() => {
+  if (user !== "" && usdBalance > 0) {
+    setPopupMessage(`✅ Verified\nWithdrawal successful!\n$${usdBalance} sent to ${user}`);
+    setTransactions([
+      { text: `Sent to ${user}`, amount: `-$${usdBalance}` },
+      ...transactions,
+    ]);
+    setUsdBalance(0);
+  } else {
+    setPopupMessage("❌ Withdrawal failed");
+  }
+  setIsLoading(false);
+}, 2000);
+
+};
+
+return ( <div className="p-4 grid gap-4 max-w-md mx-auto relative bg-gray-100 min-h-screen">
+
+{/* LIVE REWARDS STYLE */}
+  <Card className="rounded-2xl shadow-lg">
+    <CardContent className="p-4 text-center grid gap-2">
+      <h3 className="text-lg font-semibold">Live rewards</h3>
+      <p className="text-sm text-gray-500">Total balance</p>
+      <h1 className="text-4xl font-bold">${usdBalance}</h1>
+      <p className="text-sm text-gray-500">💎 {diamonds} Diamonds</p>
+
+      <Button
+        onClick={() => setShowWithdrawPopup(true)}
+        className="rounded-xl bg-red-500 text-white mt-2"
+      >
+        Withdraw
+      </Button>
+    </CardContent>
+  </Card>
+
+  {/* TRANSACTIONS */}
+  <Card className="rounded-2xl shadow-lg">
+    <CardContent className="p-4">
+      <h3 className="font-semibold mb-3">Transactions</h3>
+      <div className="grid gap-2">
+        {transactions.map((t, i) => (
+          <div key={i} className="flex justify-between text-sm">
+            <span>{t.text}</span>
+            <span>{t.amount}</span>
+          </div>
+        ))}
+      </div>
+    </CardContent>
+  </Card>
+
+  {/* SEND SECTION */}
+  <Card className="rounded-2xl shadow-lg">
+    <CardContent className="p-4 grid gap-3">
+      <Input
+        placeholder="Enter username"
+        value={user}
+        onChange={(e) => setUser(e.target.value)}
+      />
+      <Input
+        type="number"
+        placeholder="Enter coins"
+        value={amount}
+        onChange={(e) => setAmount(Number(e.target.value))}
+      />
+      <Button onClick={sendCoins} className="rounded-xl">
+        Send Coins
+      </Button>
+    </CardContent>
+  </Card>
+
+  {/* WITHDRAW POPUP */}
+  {showWithdrawPopup && (
+    <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+      <div className="bg-white rounded-2xl p-6 shadow-xl w-80">
+        <h3 className="text-lg font-bold mb-2 text-center">Withdraw</h3>
+        <p className="text-center text-sm mb-3">
+          Send balance to user
+        </p>
+
+        <Input
+          placeholder="Enter username"
+          value={user}
+          onChange={(e) => setUser(e.target.value)}
+        />
+
+        <Button
+          onClick={withdrawToUser}
+          className="rounded-xl w-full mt-4 bg-red-500 text-white"
+        >
+          Send
+        </Button>
+
+        <Button
+          onClick={() => setShowWithdrawPopup(false)}
+          className="mt-2 w-full"
+        >
+          Cancel
+        </Button>
+      </div>
+    </div>
+  )}
+
+  {/* RESULT POPUP */}
+  {showSendPopup && (
+    <div className="fixed inset-0 flex items-center justify-center bg-black/50">
+      <div className="bg-white rounded-2xl p-6 shadow-xl text-center w-80">
+        <h3 className="text-lg font-bold mb-2">Transaction</h3>
+
+        {isLoading ? (
+          <div className="flex flex-col items-center gap-3">
+            <div className="w-10 h-10 border-4 border-gray-300 border-t-black rounded-full animate-spin"></div>
+            <p className="text-sm text-gray-500">Processing...</p>
+          </div>
+        ) : (
+          <>
+            <div className="text-4xl mb-2 animate-bounce">✅</div>
+            <p className="whitespace-pre-line mb-4">{popupMessage}</p>
+            <Button
+              onClick={() => setShowSendPopup(false)}
+              className="rounded-xl w-full"
+            >
+              OK
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  )}
+</div>
+
+); }
